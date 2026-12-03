@@ -207,7 +207,7 @@ What it asks:
 
 When setup finishes, reload the admin **AI** page. **Not set up yet** is gone, and you can create agents.
 
-To use a different Anthropic API key later, run the same line with `--replace-anthropic-key` added to the end.
+To change the setup later, for example to use a different Anthropic API key, open the admin **AI** page and click **Change the AI setup**. Copy the line there and run it in CloudShell the same way. For a new Anthropic key, add `--replace-anthropic-key` to the end of the line before you press Enter.
 
 ## 9. Update to a new version
 
