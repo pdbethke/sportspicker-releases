@@ -12,6 +12,7 @@ SportsPicker runs in your own Amazon Web Services (AWS) account. AWS bills you d
 
 - Expect about $16.50 to $17.50 a month.
 - Most of that, about $14 to $15, is the database. Three stored secrets cost 3 x $0.40. Each of the remaining items is under $1. The sign-in service for email sign-in adds no charge at club size.
+- The AI member (section 8) is optional. Its model use is billed by Anthropic or AWS, within the monthly budget you set for it. With Anthropic, your API key is a fourth stored secret, another $0.40 a month.
 - The install sets a $20 monthly budget. AWS emails you when you reach 80% and 100% of it.
 - Deleting the install stops the charges. Section 12 shows how.
 
@@ -199,7 +200,7 @@ Then run the line in AWS CloudShell, a terminal built into the AWS console. It i
 What it asks:
 
 - **Provider**: `anthropic` or `bedrock`, as chosen above.
-- **Anthropic API key** (Anthropic only): typed hidden. It is stored in your AWS account's Secrets Manager and is not shown again. Only your install reads it, to call Anthropic.
+- **Anthropic API key** (Anthropic only): typed hidden. It is stored in your AWS account's Secrets Manager and is not shown again. Only your install reads it, to call Anthropic. The stored key costs about $0.40 a month.
 - **About your organization** (Bedrock only, the first time in an AWS account): Anthropic's short use case form, which Amazon asks for before Claude can be used. Company name, website, who will use it, your industry and what it is for. Setup shows your answers and sends the form only when you confirm.
 - **Model**: which Claude model. Setup lists the ones your account can call.
 - **Seat name, samples and token limit**: the seat is the name your agents use for the model. Samples is how many times each decision is asked (more agree, more confidence, more cost). The token limit caps what one run may use.
