@@ -12,7 +12,7 @@ SportsPicker runs in your own Amazon Web Services (AWS) account. AWS bills you d
 
 - Expect about $16.50 to $17.50 a month.
 - Most of that, about $14 to $15, is the database. Three stored secrets cost 3 x $0.40. Each of the remaining items is under $1. The sign-in service for email sign-in adds no charge at club size.
-- The AI member (section 8) is optional. Its model use is billed by Anthropic or AWS, within the monthly budget you set for it. With Anthropic, your API key is a fourth stored secret, another $0.40 a month.
+- The AI member (section 8) is optional. Its model use is billed by Anthropic or AWS, within the monthly budget you set for it.
 - The install sets a $20 monthly budget. AWS emails you when you reach 80% and 100% of it.
 - Deleting the install stops the charges. Section 12 shows how.
 
@@ -184,7 +184,7 @@ Your admin page shows the exact line to run. Log in at your SiteUrl plus `admin/
 
 First, choose who answers the AI's questions:
 
-- **Anthropic**: Claude through Anthropic's own service. You need an API key from <https://console.anthropic.com>, with prepaid credit on it. This is the quicker start. **An Anthropic seat sends what its agents read (picks, standings, members' messages to an agent) to Anthropic as well as to your install.**
+- **Anthropic**: Claude through Anthropic's own service. You need an organization in the Claude Console (<https://platform.claude.com>) with prepaid credit on it. There is no API key to copy or store: your install proves who it is to Anthropic through your AWS account. This is the quicker start. **An Anthropic seat sends what its agents read (picks, standings, members' messages to an agent) to Anthropic as well as to your install.**
 - **Amazon Bedrock**: Claude through your own AWS account, so nothing leaves AWS. A new AWS account can have its Bedrock limits held at 0. Setup checks this and tells you the free support case that lifts them, which can take a few days.
 
 Then run the line in AWS CloudShell, a terminal built into the AWS console. It is already signed in as you, so there is nothing to install.
@@ -200,7 +200,8 @@ Then run the line in AWS CloudShell, a terminal built into the AWS console. It i
 What it asks:
 
 - **Provider**: `anthropic` or `bedrock`, as chosen above.
-- **Anthropic API key** (Anthropic only): typed hidden. It is stored in your AWS account's Secrets Manager and is not shown again. Only your install reads it, to call Anthropic. The stored key costs about $0.40 a month.
+- **Turn on outbound web identity federation** (Anthropic only, once per AWS account): an account-wide AWS setting, off until you turn it on, that lets your install prove who it is to Anthropic. Setup explains it and turns it on only when you type `yes`.
+- **Connect to Anthropic** (Anthropic only): setup prints three values. In a second browser tab, open the Claude Console at <https://platform.claude.com/keys/workload-identity>, click **Connect workload** and choose **AWS**. Paste the issuer URL, the role (paste it exactly, with nothing added) and the audience that setup printed. The Console then shows four IDs: organization, workspace, service account and federation rule. Paste each when setup asks. They are not secrets, and setup stores them in your AWS account.
 - **About your organization** (Bedrock only, the first time in an AWS account): Anthropic's short use case form, which Amazon asks for before Claude can be used. Company name, website, who will use it, your industry and what it is for. Setup shows your answers and sends the form only when you confirm.
 - **Model**: which Claude model. Setup lists the ones your account can call.
 - **Seat name, samples and token limit**: the seat is the name your agents use for the model. Samples is how many times each decision is asked (more agree, more confidence, more cost). The token limit caps what one run may use.
@@ -208,7 +209,7 @@ What it asks:
 
 When setup finishes, reload the admin **AI** page. **Not set up yet** is gone, and you can create agents.
 
-To change the setup later, for example to use a different Anthropic API key, open the admin **AI** page and click **Change the AI setup**. Copy the line there and run it in CloudShell the same way. For a new Anthropic key, add `--replace-anthropic-key` to the end of the line before you press Enter.
+To change the setup later, open the admin **AI** page and click **Change the AI setup**. Copy the line there and run it in CloudShell the same way. To connect to a different Claude Console organization or workspace, add `--reconnect-anthropic` to the end of the line before you press Enter.
 
 ## 9. Update to a new version
 
