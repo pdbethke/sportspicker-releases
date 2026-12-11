@@ -12,8 +12,9 @@ SportsPicker runs in your own Amazon Web Services (AWS) account. AWS bills you d
 
 - Expect about $16.50 to $17.50 a month.
 - Most of that, about $14 to $15, is the database. Three stored secrets cost 3 x $0.40. Each of the remaining items is under $1. The sign-in service for email sign-in adds no charge at club size.
+- The AI member (section 8) is optional. Its model use is billed by Anthropic or AWS, within the monthly budget you set for it.
 - The install sets a $20 monthly budget. AWS emails you when you reach 80% and 100% of it.
-- Deleting the install stops the charges. Section 11 shows how.
+- Deleting the install stops the charges. Section 12 shows how.
 
 The demo season (the invented league) runs for about 2 weeks from the day you install.
 
@@ -54,7 +55,7 @@ Stay in that region for the rest of this guide. Every time you come back to the 
 
 Make sure you are signed in to the AWS console and the right region is showing. Then click this button:
 
-[![Launch SportsPicker](https://s3.amazonaws.com/cloudformation-examples/cloudformation-launch-stack.png)](https://console.aws.amazon.com/cloudformation/home#/stacks/quickcreate?templateURL=https://sportspicker-releases.s3.us-east-2.amazonaws.com/v0.1.4/deployer.template.json&stackName=SportsPicker-deployer)
+[![Launch SportsPicker](https://s3.amazonaws.com/cloudformation-examples/cloudformation-launch-stack.png)](https://console.aws.amazon.com/cloudformation/home#/stacks/quickcreate?templateURL=https://sportspicker-releases.s3.us-east-2.amazonaws.com/v0.1.5/deployer.template.json&stackName=SportsPicker-deployer)
 
 The AWS CloudFormation page opens. CloudFormation is the AWS tool that builds everything for you from a ready-made recipe. The recipe is already loaded.
 <!-- screenshot: the CloudFormation quick-create page with the template loaded and the stack name SportsPicker-deployer -->
@@ -106,7 +107,7 @@ You may see a second stack appear, named `CDKToolkit`. That is an AWS helper sta
 
 When the status changes to **CREATE_COMPLETE**, the install is done.
 
-If the status turns red and says anything with FAILED or ROLLBACK, go to section 13.
+If the status turns red and says anything with FAILED or ROLLBACK, go to section 14.
 
 ## 6. Find your site address
 
@@ -126,7 +127,7 @@ An administrator who was invited by email logs in the same way: open the site ad
 
 ## 7. Add your members
 
-Members do not sign themselves up. You add each one from the admin pages, in one of two ways: invite their email address (the usual way), or create an account for them with a temporary password. A current install includes a sign-in service (Amazon Cognito) that handles the email route. An older install gains it with the update described in section 8.
+Members do not sign themselves up. You add each one from the admin pages, in one of two ways: invite their email address (the usual way), or create an account for them with a temporary password. A current install includes a sign-in service (Amazon Cognito) that handles the email route. An older install gains it with the update described in section 9.
 
 ### Invite by email
 
@@ -175,7 +176,42 @@ What to do depends on how the person signs in.
 - **Signs in with their email.** The sign-in service's own page has the link to reset the password. The member clicks **Sign in with your email**, then uses the reset link on the page that opens. The reset is the service's, not SportsPicker's.
 - **Signs in with a username and password.** There is no reset link. An administrator adds the person again under a new username. An administrator who has forgotten their own password needs another administrator to do the same, so keep two administrators and use a password manager.
 
-## 8. Update to a new version
+## 8. Set up the AI member (optional)
+
+SportsPicker can add AI agents to your club: an AI player that makes its own picks, and helpers that suggest picks or recap a round. They are off until you set them up, and they cost money only when they run, within a monthly budget you choose.
+
+Your admin page shows the exact line to run. Log in at your SiteUrl plus `admin/` and click **AI**. Under **Not set up yet** is a line that starts with `curl`, and a **Copy** button beside it.
+
+First, choose who answers the AI's questions:
+
+- **Anthropic**: Claude through Anthropic's own service. You need an organization in the Claude Console (<https://platform.claude.com>) with prepaid credit on it. There is no API key to copy or store: your install proves who it is to Anthropic through your AWS account. This is the quicker start. **An Anthropic seat sends what its agents read (picks, standings, members' messages to an agent) to Anthropic as well as to your install.**
+- **Amazon Bedrock**: Claude through your own AWS account, so nothing leaves AWS. A new AWS account can have its Bedrock limits held at 0. Setup checks this and tells you the free support case that lifts them, which can take a few days.
+
+Then run the line in AWS CloudShell, a terminal built into the AWS console. It is already signed in as you, so there is nothing to install.
+
+> Note for the guide author: the console clicks below are written from understanding and are to be confirmed against the real console before release.
+
+1. Sign in to the AWS console and check your region is the one your install is in.
+2. Click the CloudShell icon (`>_`) in the bar at the top of the console. A terminal opens at the bottom of the page. The first time, it takes a minute to start.
+3. On your admin **AI** page, click **Copy**.
+4. Paste the line into CloudShell and press Enter. It downloads the setup program for your version of SportsPicker and starts it.
+5. Answer its questions. Each is asked once, and setup remembers what is done, so if you stop part way you can run the same line again and it carries on.
+
+What it asks:
+
+- **Provider**: `anthropic` or `bedrock`, as chosen above.
+- **Turn on outbound web identity federation** (Anthropic only, once per AWS account): an account-wide AWS setting, off until you turn it on, that lets your install prove who it is to Anthropic. Setup explains it and turns it on only when you type `yes`.
+- **Connect to Anthropic** (Anthropic only): setup prints three values. In a second browser tab, open the Claude Console at <https://platform.claude.com/keys/workload-identity>, click **Connect workload** and choose **AWS**. Paste the issuer URL, the role (paste it exactly, with nothing added) and the audience that setup printed. The Console then shows four IDs: organization, workspace, service account and federation rule. Paste each when setup asks. They are not secrets, and setup stores them in your AWS account.
+- **About your organization** (Bedrock only, the first time in an AWS account): Anthropic's short use case form, which Amazon asks for before Claude can be used. Company name, website, who will use it, your industry and what it is for. Setup shows your answers and sends the form only when you confirm.
+- **Model**: which Claude model. Setup lists the ones your account can call.
+- **Seat name, samples and token limit**: the seat is the name your agents use for the model. Samples is how many times each decision is asked (more agree, more confidence, more cost). The token limit caps what one run may use.
+- **Monthly budget in US dollars**: the most the club's AI may spend in a calendar month. When it is reached, the agents stop until the next month.
+
+When setup finishes, reload the admin **AI** page. **Not set up yet** is gone, and you can create agents.
+
+To change the setup later, open the admin **AI** page and click **Change the AI setup**. Copy the line there and run it in CloudShell the same way. To connect to a different Claude Console organization or workspace, add `--reconnect-anthropic` to the end of the line before you press Enter.
+
+## 9. Update to a new version
 
 When we publish a new version, the admin dashboard shows a notice: "Update available", with the new version number in a small badge beside it (for example `v1.2.0`), a **Release notes** link and an **Update** button.
 
@@ -199,7 +235,7 @@ Some versions can only be reached from a recent one. If the update fails with a 
 
 Note on the password: do not type a new AdminPassword on the update page. A new password typed there is stored in the install's secret but never used, and the next update overwrites it. To change your admin password, sign in and use **Change password** (section 7).
 
-## 9. Remove the demo league
+## 10. Remove the demo league
 
 The invented league is there so your members have something to play with. When your real season is ready, remove it.
 
@@ -233,9 +269,9 @@ Then:
    ```
 9. Click **Test** again. This time the demo data is deleted. It cannot be undone. Check for `"exit_code": 0` and read `stdout` again.
 
-## 10. Take a snapshot before you delete (optional)
+## 11. Take a snapshot before you delete (optional)
 
-When you delete the install in section 11, the database is deleted for good. This includes your members, picks and scores. If you might want that data later, save a snapshot first.
+When you delete the install in section 12, the database is deleted for good. This includes your members, picks and scores. If you might want that data later, save a snapshot first.
 
 1. In the console search bar, type **RDS** and open it.
 2. Click **Databases** in the left menu.
@@ -249,7 +285,7 @@ A snapshot keeps the database only. It does not keep the sign-in service, and em
 
 A snapshot you keep costs a small amount each month. Delete it from the same Snapshots page when you no longer need it.
 
-## 11. Delete SportsPicker
+## 12. Delete SportsPicker
 
 This stops the monthly charges.
 
@@ -259,11 +295,11 @@ This stops the monthly charges.
 <!-- screenshot: the stack page with Delete button and confirmation dialog -->
 4. Wait for the stack to disappear from the list. Expect 15 to 30 minutes, and sometimes longer. AWS shuts down the database and the site's web address (CloudFront) at its own pace, and the delete waits for both.
 
-This removes everything the install created, including the database and the sign-in service. Your site stops working, and every member who signs in with their email loses that sign-in for good: a new install starts with an empty sign-in service, so each member would need inviting again. If you restore a snapshot into the new install, see the end of section 10 instead.
+This removes everything the install created, including the database and the sign-in service. Your site stops working, and every member who signs in with their email loses that sign-in for good: a new install starts with an empty sign-in service, so each member would need inviting again. If you restore a snapshot into the new install, see the end of section 11 instead.
 
 About `CDKToolkit`, the AWS helper stack from section 5: from v0.1.4 on, deleting SportsPicker leaves it in place, along with its storage bucket. The helper belongs to your AWS account, not to your club. Another SportsPicker install in the same account uses it, and so does any other tool there built with the AWS CDK. Removing it would leave them unable to update or delete their own stacks.
 
-Which version decides this is the one your `SportsPicker-deployer` stack was last installed or updated with. With v0.1.3 or earlier, deleting removes `CDKToolkit` and its bucket if your install was the one that created them. If you share the AWS account with another install, update to v0.1.4 or later (section 8) before you delete.
+Which version decides this is the one your `SportsPicker-deployer` stack was last installed or updated with. With v0.1.3 or earlier, deleting removes `CDKToolkit` and its bucket if your install was the one that created them. If you share the AWS account with another install, update to v0.1.4 or later (section 9) before you delete.
 
 If nothing else in your AWS account uses the helper, you can remove it yourself after the delete has finished:
 
@@ -275,7 +311,7 @@ If nothing else in your AWS account uses the helper, you can remove it yourself 
 
 If you leave them, the bucket's storage is the only charge, usually a few cents a month or less.
 
-## 12. Later
+## 13. Later
 
 These are optional and are for when your club is ready.
 
@@ -283,7 +319,7 @@ These are optional and are for when your club is ready.
 
 1. Buy a key from SportsRadar.
 2. In the console, open **Secrets Manager** and click **Store a new secret**. Choose **Other type of secret**, then open the **Plaintext** tab and paste only the key, with nothing else. Do not use the key/value tab, which stores the key in a form the site cannot read. Pick any name you like, for example `my-sportsradar-key`.
-3. Open your stack in CloudFormation and choose **Update stack**, **Replace existing template** as in section 8.
+3. Open your stack in CloudFormation and choose **Update stack**, **Replace existing template** as in section 9.
 4. Set `SportsDataKeySecret` to the secret's name (`my-sportsradar-key` in the example). Keep every other value.
 5. Leave **IAM role - optional** empty, tick the IAM box and submit.
 
@@ -291,7 +327,7 @@ A stored secret costs about $0.40 a month.
 
 **A custom domain** (such as `picks.yourclub.org`). This version does not support one. Your site lives at the SiteUrl address. We will say so here when that changes.
 
-## 13. If it fails
+## 14. If it fails
 
 Open the CloudFormation console and click your stack. Click the **Events** tab. The failed line is red. The **Status reason** column says what went wrong.
 
@@ -334,4 +370,4 @@ An update went wrong and the undo also failed. The stack is locked.
 
 ### A failed first install
 
-If your first install ends in **ROLLBACK_COMPLETE**, the site is not running and the charges have stopped. The undo removes what the install had built so far, except the AWS helper stack named `CDKToolkit`: from v0.1.4 on it stays, for the reasons in section 11. With v0.1.3 or earlier it is removed if this install created it, and a `CDKToolkit` that was in your account before the install stays. Delete the failed stack (select it, then **Delete**), fix the cause above, then click the Launch button again.
+If your first install ends in **ROLLBACK_COMPLETE**, the site is not running and the charges have stopped. The undo removes what the install had built so far, except the AWS helper stack named `CDKToolkit`: from v0.1.4 on it stays, for the reasons in section 12. With v0.1.3 or earlier it is removed if this install created it, and a `CDKToolkit` that was in your account before the install stays. Delete the failed stack (select it, then **Delete**), fix the cause above, then click the Launch button again.
