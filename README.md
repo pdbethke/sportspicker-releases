@@ -211,6 +211,23 @@ When setup finishes, reload the admin **AI** page. **Not set up yet** is gone, a
 
 To change the setup later, open the admin **AI** page and click **Change the AI setup**. Copy the line there and run it in CloudShell the same way. To connect to a different Claude Console organization or workspace, add `--reconnect-anthropic` to the end of the line before you press Enter.
 
+## Play from Claude (optional)
+
+Members can add your club to the Claude app they already use, and then ask Claude about the games and have it help with picks. It works in Claude on the web, on the desktop and on the phone. It needs no setup from you and no key: Claude runs on the member's own Claude account.
+
+Any Claude plan works, including the Free one. A Free account can add one connector of this kind, so a member who already has one there must remove it first.
+
+To add the club, a member:
+
+1. Signs in to the club's site and clicks **Add to Claude** (on the home page, and on the **Account** page).
+2. In Claude, clicks **Add** to confirm the connector.
+3. Clicks **Connect**. The club's own sign-in page opens. Sign in as usual.
+4. Clicks **Allow**.
+
+Claude can then do most of what the member can do on the site: read games and standings, make and change picks before they lock, and so on. An administrator who connects also lets Claude do administrator jobs for that club, and Claude asks first before doing anything that is hard to undo. Claude cannot delete anything, and it cannot sign in for anyone, reset a password or suspend a member. Those stay on the site.
+
+To disconnect, a member opens the **Account** page on the club's site and clicks **Disconnect** beside the Claude connection. A connection also ends by itself if the member changes their password, if an administrator resets it or suspends the member, or if Claude is not used for 30 days. Signing out of the site does not end it.
+
 ## 9. Update to a new version
 
 When we publish a new version, the admin dashboard shows a notice: "Update available", with the new version number in a small badge beside it (for example `v1.2.0`), a **Release notes** link and an **Update** button.
