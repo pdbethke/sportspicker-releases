@@ -16,7 +16,7 @@ SportsPicker runs in your own Amazon Web Services (AWS) account. AWS bills you d
 - The install sets a $20 monthly budget. AWS emails you when you reach 80% and 100% of it.
 - Deleting the install stops the charges. Section 12 shows how.
 
-The demo season (the invented league) runs for about 2 weeks from the day you install.
+Your club starts with a demo, made of invented teams and fighters: a football season, a basketball season and a fight night, all counting towards one championship. It runs for about 3 weeks from the day you install.
 
 ## 2. Create an AWS account
 
@@ -55,7 +55,7 @@ Stay in that region for the rest of this guide. Every time you come back to the 
 
 Make sure you are signed in to the AWS console and the right region is showing. Then click this button:
 
-[![Launch SportsPicker](https://s3.amazonaws.com/cloudformation-examples/cloudformation-launch-stack.png)](https://console.aws.amazon.com/cloudformation/home#/stacks/quickcreate?templateURL=https://sportspicker-releases.s3.us-east-2.amazonaws.com/v0.1.7/deployer.template.json&stackName=SportsPicker-deployer)
+[![Launch SportsPicker](https://s3.amazonaws.com/cloudformation-examples/cloudformation-launch-stack.png)](https://console.aws.amazon.com/cloudformation/home#/stacks/quickcreate?templateURL=https://sportspicker-releases.s3.us-east-2.amazonaws.com/v0.1.8/deployer.template.json&stackName=SportsPicker-deployer)
 
 The AWS CloudFormation page opens. CloudFormation is the AWS tool that builds everything for you from a ready-made recipe. The recipe is already loaded.
 <!-- screenshot: the CloudFormation quick-create page with the template loaded and the stack name SportsPicker-deployer -->
@@ -248,15 +248,17 @@ Wait for the status to read **UPDATE_COMPLETE**. If an update fails, your old ve
 
 If your install was made before email sign-in existed, the first update that includes it adds the sign-in service. You are not asked anything new.
 
+An update does not change a demo you already have. An install made before v0.1.8 keeps its football-only demo, and a demo you removed stays removed.
+
 Do not load an older version's template to go back. An older version is not built to run on a database that a newer one has changed. Versions that know this change nothing on your site when asked to go back, even though the update finishes and says **UPDATE_COMPLETE**. If that happens, update again with the newer version's template.
 
 Some versions can only be reached from a recent one. If the update fails with a message that it needs an earlier version first (for example "needs v1.2.0 or later"), nothing was changed: update to that version first, then to the new one.
 
 Note on the password: do not type a new AdminPassword on the update page. A new password typed there is stored in the install's secret but never used, and the next update overwrites it. To change your admin password, sign in and use **Change password** (section 7).
 
-## 10. Remove the demo league
+## 10. Remove the demo
 
-The invented league is there so your members have something to play with. When your real season is ready, remove it.
+The demo is there so your members have something to play with: three contests in invented leagues and the championship over them. When your real season is ready, remove it. This removes all of it in one go, along with the invented members who play in it. Your own members stay.
 
 This runs through a small helper program in your AWS account, called the ops function. You start it from the console.
 
