@@ -155,7 +155,7 @@ The sign-in service sends its verification emails from a default sender that all
 Use this for someone who cannot receive email at an address you can invite.
 
 1. Under **Add Member**, type the username the member will sign in with (for example `jane` or `jane.smith`), choose **Member**, and click **Add**.
-2. A green box shows **Created an account for jane** and a **temporary password**. Copy it and give it to Jane now, by whatever means you would use for a password. It is shown only this once; if you lose it, add the member again under a different username.
+2. A green box shows **Created an account for jane** and a **temporary password**. Copy it and give it to Jane now, by whatever means you would use for a password. It is shown only this once; if you lose it, use **Reset password** beside the member's name to make a new one.
 <!-- screenshot: the Members page after adding a member, with the temporary password box -->
 3. Click **Done, I have passed it on**.
 
@@ -163,7 +163,7 @@ Jane then goes to the SiteUrl, signs in with her username and the temporary pass
 
 If you type a username that already has an account (someone who was a member before, say), they are added to the club as they are, with the password they already have.
 
-Choosing **Admin** instead of **Member** makes the new account a second administrator, who can do everything you can. It is worth having one: the site will not let the last administrator step down, but it cannot help you if the only administrator forgets their password.
+Choosing **Admin** instead of **Member** makes the new account a second administrator, who can do everything you can. It is worth having one: the site will not let the last administrator step down, and a second administrator can still run the club if you lose your password.
 
 ### Changing a password
 
@@ -174,7 +174,21 @@ A member with a username and password can change their own password: click **Cha
 What to do depends on how the person signs in.
 
 - **Signs in with their email.** The sign-in service's own page has the link to reset the password. The member clicks **Sign in with your email**, then uses the reset link on the page that opens. The reset is the service's, not SportsPicker's.
-- **Signs in with a username and password.** There is no reset link. An administrator adds the person again under a new username. An administrator who has forgotten their own password needs another administrator to do the same, so keep two administrators and use a password manager.
+- **Signs in with a username and password.** An administrator opens **Members**, clicks **Reset password** beside the person's name, confirms, and gives them the temporary password it shows. They choose their own at the next sign-in. SportsPicker sends no email, so there is no reset link.
+- **The administrator you created at install.** No other administrator can reset this one, because it also has access to the whole install. Reset it from your AWS account, as below.
+
+#### Reset the install's own administrator password
+
+1. Open the ops function in the AWS console: follow steps 1 to 5 in section 10.
+2. In the **Event JSON** box, replace everything with the text below, using the AdminUsername you chose at install:
+
+   ```json
+   {"argv": ["reset-password", "your-admin-username"]}
+   ```
+3. Click **Test** and open the **Details** under the result. Check for `"exit_code": 0`. The `stdout` text shows the temporary password, this once. Copy only the password itself, not the `\n` after it.
+4. Go to your SiteUrl plus `admin/`, sign in with the temporary password, and choose your own.
+
+This needs v0.1.20 or later; an older version answers that the command is not available. Update first (section 9).
 
 ## 8. Set up the AI member (optional)
 
